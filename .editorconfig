@@ -1,11 +1,11 @@
-﻿# EditorConfig is awesome: https://EditorConfig.org
+# EditorConfig is awesome: https://EditorConfig.org
 
 # top-most EditorConfig file
 root = true
 
 # Don't use tabs for indentation.
 [*]
-end_of_line = crlf
+end_of_line = lf
 indent_style = space
 insert_final_newline = true
 charset = utf-8
@@ -37,7 +37,6 @@ indent_size = 2
 
 # Shell script files
 [*.sh]
-end_of_line = lf
 indent_size = 2
 
 # Dotnet code style settings:
@@ -247,6 +246,8 @@ csharp_preserve_single_line_statements = true
 dotnet_style_allow_statement_immediately_after_block_experimental = false
 csharp_style_namespace_declarations = file_scoped:silent
 csharp_style_prefer_primary_constructors = true:silent
+
+dotnet_diagnostic.CA1873.severity = none
 
 [src/CodeStyle/**.{cs,vb}]
 # warning RS0005: Do not use generic CodeAction.Create to create CodeAction
