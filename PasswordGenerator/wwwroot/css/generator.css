@@ -1,0 +1,42 @@
+body { background:#f2f6f7; color:#173140; font: 15px/1.6 "Yu Gothic UI", sans-serif; }
+.workspace { max-width:780px; margin:auto; padding:5vh 20px; display:grid; gap:20px; }
+.editor { max-width:1180px; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); align-items:start; }
+header, .bar, .entry { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+header { grid-column:1/-1; color:#526975; }
+h1,h2 { margin:0 auto 0 0; font-weight:700; color:#173140; }
+h1 { font-size:1.55rem; }
+h2 { font-size:1.15rem; }
+section { min-width:0; background:white; border:1px solid #dbe6eb; border-radius:18px; padding:24px; box-shadow:0 6px 20px #17314006; }
+p,small,.rule span { color:#536a76; font-size:.87rem; }
+p,.bar { margin:0 0 16px; }
+label { display:block; margin-bottom:16px; }
+button,.upload,input { background:white; border:1px solid #c8d6dc; padding:8px 12px; border-radius:9px; color:#204655; }
+button,.upload { font-weight:600; cursor:pointer; }
+button:hover:not(:disabled),.upload:hover { background:#e8f6f4; border-color:#19756a; }
+button:disabled { opacity:.5; }
+.upload { position:relative; margin:0; overflow:hidden; }
+.upload input { position:absolute; inset:0; opacity:0; cursor:pointer; }
+.upload:focus-within,:focus-visible { outline:3px solid #52a79d; }
+input { display:block; width:100%; min-width:0; color:#132d3a; }
+.rule { display:grid; grid-template-columns:82px minmax(0,1fr) 40px; align-items:center; gap:10px; margin-bottom:10px; }
+strong { color:#11695f; }
+.mono { font: 1rem/1.6 Consolas,monospace; }
+.entry { border-top:1px solid #e3ebed; padding:14px 0; }
+.entry:last-child { padding-bottom:0; }
+.profile,output { flex:1; min-width:0; text-align:left; overflow-wrap:anywhere; }
+.profile { border-color:transparent; background:#f2f7f8; padding:14px; }
+.profile small { margin:0 10px; }
+output { white-space:break-spaces; user-select:all; }
+.primary,.generate { background:#10695f; color:white; border-color:transparent; }
+.primary:hover:not(:disabled),.generate:hover:not(:disabled) { background:#085449; }
+.generate { width:100%; padding:14px; font-size:1.05rem; }
+[role=alert],[role=status]:not(:empty) { margin-bottom:14px; color:#99442b; overflow-wrap:anywhere; }
+@media(max-width:850px) {
+    .editor { grid-template-columns:minmax(0,1fr); }
+    .workspace { padding:20px 10px; gap:14px; }
+    section { padding:16px; }
+    .rule { grid-template-columns:68px minmax(0,1fr) 36px; gap:6px; }
+    button,.upload,input { padding:8px; }
+    .bar { gap:6px; }
+    h2 { font-size:1rem; }
+}

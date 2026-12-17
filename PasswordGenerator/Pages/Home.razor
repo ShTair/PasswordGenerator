@@ -1,23 +1,82 @@
 @page "/"
+@using System.Text.Json
 @inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject ProfileStore Store
+<PageTitle>設定一覧 | パスワード生成</PageTitle>
 
-<PageTitle>Home</PageTitle>
-
-<h1>Hello, world!</h1>
-
-Welcome to your new app.
+<div class="workspace">
+    <header><h1>パスワード生成</h1>設定はこのブラウザに保存されます</header>
+    <section>
+        <div class="bar">
+            <h2>設定一覧</h2>
+            @if (Store.Loaded)
+            {
+                <label class="upload">インポート<InputFile @key="fileKey" OnChange="Import" accept=".txt,.json" /></label>
+                <button class="primary" @onclick="() => Open(-1)">＋ 新規</button>
+            }
+        </div>
+        <p>設定を選んで生成画面を開きます。JSON と旧版の passparam.txt を読み込めます。</p>
+        <div role="status">@message</div>
+        @if (Store.Loaded && Store.Profiles.Count == 0)
+        {
+            <p>「新規」から最初の設定を作成してください。</p>
+        }
+        @for (int i = 0; Store.Loaded && i < Store.Profiles.Count; i++)
+        {
+            int index = i;
+            var item = Store.Profiles[i];
+            <div class="entry">
+                <button class="profile" @onclick="() => Open(index)">
+                    <b>@item.Name</b> <small>@item.Rules.Sum(r => r.Count) 文字</small> →
+                </button>
+                <button @onclick="() => Export(item)">エクスポート</button>
+            </div>
+        }
+    </section>
+</div>
 
 @code {
     [SupplyParameterFromQuery(Name = "url")]
     private string? Url { get; set; }
+    private string? message;
+    private int fileKey;
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        if (Url is { })
+        if (Url != null) Nav.NavigateTo(string.Empty, replace: true);
+        try { await Store.Load(); }
+        catch (Exception ex) when (ex is JSException or JsonException)
         {
-            if (string.IsNullOrEmpty(new Uri(Url).Host)) Nav.NavigateTo(Url, false, true);
-            else Nav.NavigateTo(string.Empty, false, true);
-            return;
+            message = "保存した設定を読み込めません。ブラウザのストレージを確認してください。";
         }
+    }
+
+    private void Open(int index) => Nav.NavigateTo($"generate/{index}");
+
+    private async Task Export(PasswordProfile profile)
+    {
+        try { await Store.Export(profile); }
+        catch (JSException) { message = "設定を出力できませんでした。"; }
+    }
+
+    private async Task Import(InputFileChangeEventArgs e)
+    {
+        try
+        {
+            await using var stream = e.File.OpenReadStream(1024 * 1024);
+            using var reader = new StreamReader(stream, new System.Text.UTF8Encoding(false, true));
+            var profile = PasswordProfile.Import(await reader.ReadToEndAsync(), e.File.Name);
+            profile = profile with { Name = Store.Unique(profile.Name.Trim()) };
+            await Store.Save(-1, profile);
+            message = $"「{profile.Name}」を追加しました。";
+        }
+        catch (FormatException ex) { message = ex.Message; }
+        catch (InvalidOperationException ex) { message = ex.Message; }
+        catch (JsonException ex) { message = $"JSONの形式を確認してください（{(ex.LineNumber ?? 0) + 1}行目）。"; }
+        catch (IOException) { message = "1 MB以下のファイルを選択してください。"; }
+        catch (System.Text.DecoderFallbackException) { message = "UTF-8のファイルを選択してください。"; }
+        catch (JSException) { message = "設定を保存できませんでした。"; }
+        finally { fileKey++; }
     }
 }

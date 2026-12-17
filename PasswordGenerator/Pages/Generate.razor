@@ -1,0 +1,67 @@
+@page "/generate/{Index:int}"
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject ProfileStore Store
+<PageTitle>パスワード生成</PageTitle>
+<div class="workspace editor">
+    <header><button @onclick="Back">← 設定一覧</button><h1>パスワード生成</h1></header>
+    <section>
+        <div class="bar">
+            <h2>使用文字</h2>
+            <button @onclick="Duplicate">複製</button>
+            <button disabled="@(selected < 0)" @onclick="Delete">削除</button>
+        </div>
+        <label>設定名<input @bind="name" @bind:event="oninput" /></label>
+        <div class="rule"><span>文字数</span><span>候補文字</span></div>
+        @for (int i = 0; i < rules.Count; i++)
+        {
+            int index = i;
+            var rule = rules[i];
+            <div class="rule">
+                <input type="number" min="0" aria-label="@($"{i+1}行目の文字数")" value="@rule.Count"
+                       @oninput="e => SetCount(index, e)" />
+                @if (rule.Characters is null)
+                {
+                    <strong>全候補から選ぶ</strong>
+                }
+                else
+                {
+                    <input class="mono" aria-label="@($"{i+1}行目の候補文字")" spellcheck="false" autocomplete="off"
+                           value="@rule.Characters" @oninput="e => rules[index] = rule with { Characters = e.Value?.ToString() ?? string.Empty }" />
+                }
+                <button aria-label="@($"{i+1}行目を削除")" @onclick="() => rules.RemoveAt(index)">×</button>
+            </div>
+        }
+        <div class="bar">
+            <button @onclick="AddRule">＋ 候補文字</button>
+            <button @onclick="() => rules.Add(new(1, null))">＋ 全候補</button>
+        </div>
+        <p>文字数を0にすると、その行の文字は「全候補」でのみ使われます。</p>
+        @{ var error = Draft.Validate(); }
+        @if (error != null) { <div role="alert">@error</div> }
+        <div class="bar">
+
+            <button disabled="@(error != null)" @onclick="Export">エクスポート</button>
+            @if (Dirty) { <small>未保存</small> }
+        </div>
+        <div role="status">@message</div>
+        <button class="generate" disabled="@(error != null)" @onclick="SaveAndGenerate">
+            設定を保存して生成 @if (error == null) { <span>（@rules.Sum(r => r.Count) 文字）</span> }
+        </button>
+    </section>
+    <section class="results">
+        <div class="bar">
+            <h2>生成結果 <small>@results.Count 件</small></h2>
+            <button disabled="@(results.Count == 0)" @onclick="Clear">全消去</button>
+        </div>
+        <p>新しい順に表示します。一覧に戻ると結果は消えます。</p>
+        @foreach (var result in results)
+        {
+            <div class="entry" @key="result">
+                <output class="mono">@result.Password</output>
+                <button @onclick="() => Copy(result)">@(copied == result ? "コピー済み" : "コピー")</button>
+            </div>
+        }
+        <div role="status">@copyError</div>
+    </section>
+</div>
